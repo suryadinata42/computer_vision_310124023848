@@ -1,0 +1,22 @@
+[2026-12-27 12:09:43] MULAI EKSEKUSI | NIM=310124023848 | Folder=foto | Foto=20 | Conf=0.25
+[2026-12-27 12:09:49] SELESAI yolo11s | Total bird: 22 | avg conf: 0.66 | 289.0 ms/foto
+[2026-12-27 12:13:13] MULAI EKSEKUSI | NIM=310124023848 | Folder=foto | Foto=20 | Conf=0.9
+[2026-12-27 12:13:19] SELESAI yolo11s | Total bird: 8 | avg conf: 0.93 | 286.7 ms/foto
+[2026-12-27 12:17:31] SELESAI fasterrcnn_resnet50 | Total bird: 19 | avg conf: 0.99 | 3283.5 ms/foto
+[2026-12-27 12:17:31] EXPORT CSV | Tersimpan: hasil_perbandingan_arsitektur.csv
+[2026-12-27 12:17:31] EXPORT EXCEL | Tersimpan: hasil_perbandingan_arsitektur.xlsx
+[2026-12-27 12:21:33] MULAI EKSEKUSI | NIM=310124023848 | Folder=foto | Foto=20 | Conf=0.25
+[2026-12-27 12:21:38] SELESAI yolo11s | Total bird: 22 | avg conf: 0.66 | 214.1 ms/foto
+[2026-12-27 12:22:27] SELESAI fasterrcnn_resnet50 | Total bird: 45 | avg conf: 0.68 | 2192.9 ms/foto
+[2026-12-27 12:22:27] EXPORT CSV | Tersimpan: hasil_perbandingan_arsitektur.csv
+[2026-12-27 12:22:27] EXPORT EXCEL | Tersimpan: hasil_perbandingan_arsitektur.xlsx
+[2026-12-27 12:36:15] MULAI EKSEKUSI | NIM=310124023848 | Folder=foto | Foto=20 | Conf=0.25
+[2026-12-27 12:36:20] SELESAI yolo11s | Total bird: 22 | avg conf: 0.66 | 224.7 ms/foto
+[2026-12-27 12:37:11] SELESAI fasterrcnn_resnet50 | Total bird: 45 | avg conf: 0.68 | 2295.4 ms/foto
+[2026-12-27 12:37:11] EXPORT CSV | Tersimpan: hasil_perbandingan_arsitektur.csv
+[2026-12-27 12:37:12] EXPORT EXCEL | Tersimpan: hasil_perbandingan_arsitektur.xlsx
+[2026-12-27 13:07:41] MULAI EKSEKUSI | NIM=310124023848 | Folder=foto | Foto=20 | Conf=0.25
+[2026-12-27 13:07:45] SELESAI yolo11s | Total bird: 22 | avg conf: 0.69 | 180.4 ms/foto
+[2026-12-27 13:08:50] SELESAI fasterrcnn_resnet50 | Total bird: 45 | avg conf: 0.76 | 2921.8 ms/foto
+[2026-12-27 13:08:50] EXPORT CSV | Tersimpan: hasil_perbandingan_arsitektur.csv
+[2026-12-27 13:08:51] EXPORT EXCEL | Tersimpan: hasil_perbandingan_arsitektur.xlsx
