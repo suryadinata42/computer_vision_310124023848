@@ -1,4 +1,7 @@
-dalam sangkar + 3 dari sendiri
+dalam sangkar 
+310124023848_bukti_1 = sendiri
+310124023848_bukti_2 = sendiri
+310124023848_bukti_3 = sendiri
 s1 = https://www.pexels.com/id-id/foto/kota-jalan-trotoar-binatang-20224678/
 s2 = https://www.pexels.com/id-id/foto/potret-vertikal-burung-di-dalam-sangkar-5624483/
 s3 = https://www.pexels.com/id-id/foto/burung-kandang-fotografi-binatang-fokus-selektif-25897561/
@@ -9,6 +12,7 @@ s7 = https://id.pinterest.com/pin/804103708483294113/
 s8 = https://id.pinterest.com/pin/1127166612974605959/
 s9 = https://id.pinterest.com/pin/180636635040720534/
 s10 = https://id.pinterest.com/pin/1054194225259893020/
+
 diluar sangkar
 a1 = https://www.pexels.com/id-id/foto/barbet-hijau-cerah-beristirahat-di-dahan-pohon-30946498/
 a2 = https://www.pexels.com/id-id/foto/burung-berwarna-warni-bertengger-di-habitat-alami-35773099/
