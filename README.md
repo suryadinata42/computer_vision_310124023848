@@ -110,20 +110,3 @@ Aplikasi menggunakan **Tkinter** dengan tata letak berbasis kartu (*card layout*
    * Menampilkan rincian per foto dan per model: `Nama File`, `Kondisi`, `Arsitektur / Model`, `Jumlah Bird`, `Rata-rata Confidence`, dan `Waktu (ms)`.
 
 ---
-
-## Ringkasan Hasil Eksperimen (`Conf = 0.25`)
-
-| Kondisi Uji | Jumlah Foto | YOLO11s (Terdeteksi) | Avg Conf YOLO11s | Faster R-CNN (Terdeteksi) | Avg Conf Faster R-CNN |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| **Dalam Sangkar** (`bukti_1–3`, `s1–s10`) | 13 | 11 / 13 | 0.63 | 13 / 13 | 0.74 |
-| **Luar Sangkar** (`a1–a7`) | 7 | 7 / 7 | 0.80 | 7 / 7 | 0.81 |
-| **Total / Rata-rata** | **20** | **18 / 20** (22 bird) | **0.66** (~214 ms/foto) | **20 / 20** (46 bird) | **~0.76** (~2.183 ms/foto) |
-
-* **YOLO11s (*one-stage*):** ~10× lebih cepat dan lebih minim *false positive*, namun melewatkan 2 foto sangkar dengan jeruji rapat/gelap (`s1.jpg` dan `s10.jpg`).
-* **Faster R-CNN ResNet-50 (*two-stage*):** Berhasil mendeteksi burung di seluruh 20 foto (*recall* tinggi), namun jauh lebih lambat dan mengalami *over-detection* (*false positive*) pada tekstur jeruji di `Conf = 0.25`.
-
----
-
-## Lampiran & Tautan
-* **Jurnal Tulis Tangan (PDF):** `jurnal_310124023848.pdf`
-* **Video Presentasi (YouTube):** `<MASUKKAN-LINK-YOUTUBE-UNLISTED-KAMU>`
