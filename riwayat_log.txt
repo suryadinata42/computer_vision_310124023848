@@ -35,3 +35,17 @@
 [2026-12-28 15:01:02] SELESAI yolo11s | Total bird: 28 | avg conf: 0.67 | 201.4 ms/foto
 [2026-12-28 15:01:02] EXPORT CSV | Tersimpan: hasil_perbandingan_yolo.csv
 [2026-12-28 15:01:02] EXPORT EXCEL | Tersimpan: hasil_perbandingan_yolo.xlsx
+[2026-12-28 20:38:42] MULAI EKSEKUSI | NIM=310124023848 | Folder=foto | Foto=20 | Conf=0.2
+[2026-12-28 20:38:47] SELESAI yolo11n | Total bird: 24 | avg conf: 0.69 | 168.9 ms/foto
+[2026-12-28 20:38:52] SELESAI yolo11s | Total bird: 38 | avg conf: 0.67 | 199.4 ms/foto
+[2026-12-28 20:38:52] EXPORT CSV | Tersimpan: hasil_perbandingan_yolo.csv
+[2026-12-28 20:38:53] EXPORT EXCEL | Tersimpan: hasil_perbandingan_yolo.xlsx
+[2026-12-28 23:49:10] MULAI EKSEKUSI | NIM=310124023848 | Folder=foto | Foto=20 | Conf=0.2
+[2026-12-28 23:49:15] SELESAI yolo11n | Total bird: 24 | avg conf: 0.69 | 154.0 ms/foto
+[2026-12-28 23:49:19] SELESAI yolo11s | Total bird: 38 | avg conf: 0.67 | 169.9 ms/foto
+[2026-12-28 23:49:19] EXPORT CSV | Tersimpan: hasil_perbandingan_yolo.csv
+[2026-12-28 23:52:40] MULAI EKSEKUSI | NIM=310124023848 | Folder=foto | Foto=20 | Conf=0.2
+[2026-12-28 23:52:44] SELESAI yolo11n | Total bird: 24 | avg conf: 0.69 | 129.1 ms/foto
+[2026-12-28 23:52:49] SELESAI yolo11s | Total bird: 38 | avg conf: 0.67 | 168.3 ms/foto
+[2026-12-28 23:52:49] EXPORT CSV | Tersimpan: hasil_perbandingan_yolo.csv
+[2026-12-28 23:52:49] EXPORT EXCEL | Tersimpan: hasil_perbandingan_yolo.xlsx
