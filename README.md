@@ -82,16 +82,3 @@ Saat program dijalankan, terminal akan langsung mencetak `NIM` dan `Waktu` secar
 
 > **Catatan:** Bobot *pretrained* `yolo11n.pt` dan `yolo11s.pt` sudah tersedia di dalam repositori (dan akan diunduh otomatis oleh `ultralytics` jika belum ada).
 
-### 2. Langkah Penggunaan di Aplikasi GUI
-1. **Pilih Folder Dataset:** Secara default diarahkan ke folder `foto/`. Klik tombol **`Browse...`** jika ingin menguji folder foto lain.
-2. **Atur Confidence Threshold:** Geser slider **`Confidence`** pada rentang `0.10 – 0.90` (default **`0.20`**).
-3. **Opsi Simpan Foto:** Biarkan kotak centang simpan foto aktif agar seluruh gambar hasil deteksi tersimpan ke `hasil_foto/yolo11n/` dan `hasil_foto/yolo11s/`.
-4. **Jalankan Deteksi:** Klik tombol **`▶ Jalankan Perbandingan`**.
-   * Proses berjalan di latar belakang (*background thread*) dengan *progress bar* dan status per foto.
-   * Kartu ringkasan statistik **YOLO11n** dan **YOLO11s** serta tabel hasil per foto akan terisi otomatis.
-5. **Melihat Hasil Deteksi Visual:**
-   * **`Lihat Gambar`** (atau **double-click** baris di tabel): Membuka jendela *preview* 1 foto beranotasi beserta informasi deteksinya.
-   * **`Full YOLO11n`** / **`Full YOLO11s`**: Membuka galeri seluruh foto hasil deteksi masing-masing model (klik foto mana saja untuk memperbesar/*zoom*).
-6. **Ekspor & Output Otomatis:**
-   * Setelah proses selesai, hasil otomatis tersimpan ke `hasil_perbandingan_yolo.csv`, `hasil_perbandingan_yolo.xlsx` (sheet *Detail per Foto* & *Ringkasan Model*), dan `riwayat_log.txt`, serta ringkasan lengkap dicetak di terminal.
-   * Gunakan tombol **`Export CSV`** atau **`Export Excel`** jika ingin menyimpan salinan file ke folder lain.
