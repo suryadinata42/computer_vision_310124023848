@@ -26,26 +26,21 @@ DAFTAR_MODEL = [
     ("yolo11n", "yolo11n.pt", "YOLO11n (Nano)"),
     ("yolo11s", "yolo11s.pt", "YOLO11s (Small)"),
 ]
-
-MAP_FOLDER_MODEL = {
-    "yolo11n": os.path.join(FOLDER_HASIL, "yolo11n"),
-    "yolo11s": os.path.join(FOLDER_HASIL, "yolo11s"),
-}
+MAP_FOLDER_MODEL = {k: os.path.join(FOLDER_HASIL, k) for k, _, _ in DAFTAR_MODEL}
+CARD = dict(fg_color="#FFFFFF", corner_radius=10, border_width=1, border_color="#E2E8F0")
+BTN = dict(height=34, fg_color="#FFFFFF", hover_color="#F1F5F9", text_color="#1E293B", border_width=1, border_color="#CBD5E1")
 
 
 # 3. Fungsi Bantu (Logging, Kategori Foto, & Rekap Statistik)
 def tulis_log(pesan):
-    waktu = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-    baris = f"[{waktu}] {pesan}\n"
+    baris = f"[{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}] {pesan}\n"
     with open(FILE_LOG, "a", encoding="utf-8") as f:
         f.write(baris)
     print(baris, end="")
 
 
 def kategori_foto(nama_file):
-    if nama_file.lower().startswith("a"):
-        return "Luar Sangkar"
-    return "Dalam Sangkar"
+    return "Luar Sangkar" if nama_file.lower().startswith("a") else "Dalam Sangkar"
 
 
 def hitung_rekap_kondisi(data_hasil, nama_model):
@@ -53,17 +48,11 @@ def hitung_rekap_kondisi(data_hasil, nama_model):
 
     def rata_terdeteksi(subset):
         terdeteksi = [r["Rata-rata Confidence"] for r in subset if r["Jumlah Bird"] > 0]
-        avg = sum(terdeteksi) / len(terdeteksi) if terdeteksi else 0.0
-        return avg, len(terdeteksi), len(subset)
+        return (sum(terdeteksi) / len(terdeteksi) if terdeteksi else 0.0), len(terdeteksi), len(subset)
 
     dalam = [r for r in baris_model if r["Kategori"] == "Dalam Sangkar"]
     luar = [r for r in baris_model if r["Kategori"] == "Luar Sangkar"]
-
-    return {
-        "all": rata_terdeteksi(baris_model),
-        "dalam": rata_terdeteksi(dalam),
-        "luar": rata_terdeteksi(luar),
-    }
+    return {"all": rata_terdeteksi(baris_model), "dalam": rata_terdeteksi(dalam), "luar": rata_terdeteksi(luar)}
 
 
 # 4. Kelas Utama Aplikasi GUI
@@ -78,203 +67,93 @@ class AplikasiDeteksiBurung:
         self.folder_foto = ctk.StringVar(value=DEFAULT_FOLDER_FOTO)
         self.conf_var = ctk.DoubleVar(value=0.20)
         self.simpan_gambar = ctk.BooleanVar(value=True)
-
-        self.data_hasil = []
-        self.ringkasan_model = []
-
-        self.font_judul = ctk.CTkFont("Segoe UI", 17, "bold")
-        self.font_bold = ctk.CTkFont("Segoe UI", 12, "bold")
-        self.font_teks = ctk.CTkFont("Segoe UI", 12)
-
+        self.data_hasil, self.ringkasan_model = [], []
+        self.f_judul = ctk.CTkFont("Segoe UI", 16, "bold")
+        self.f_bold = ctk.CTkFont("Segoe UI", 12, "bold")
         self.buat_antarmuka()
 
-    # Membangun seluruh komponen antarmuka GUI
     def buat_antarmuka(self):
-        # Header judul & info waktu
-        header = ctk.CTkFrame(self.root, fg_color="#FFFFFF", corner_radius=0, border_width=1, border_color="#E2E8F0")
-        header.pack(fill="x")
-        ctk.CTkLabel(
-            header,
-            text=f"Bird Detection YOLO11n vs YOLO11s  (NIM {NIM})",
-            font=self.font_judul,
-            text_color="#0F172A",
-        ).pack(side="left", padx=20, pady=14)
-        ctk.CTkLabel(
-            header,
-            text=f"●  {WAKTU_MULAI}",
-            font=self.font_bold,
-            text_color="#2563EB",
-        ).pack(side="right", padx=20, pady=14)
+        # Header & Panel Kontrol
+        hdr = ctk.CTkFrame(self.root, fg_color="#FFFFFF", corner_radius=0, border_width=1, border_color="#E2E8F0")
+        hdr.pack(fill="x")
+        ctk.CTkLabel(hdr, text=f"Bird Detection Benchmark • YOLO11n vs YOLO11s (NIM {NIM})", font=self.f_judul, text_color="#0F172A").pack(side="left", padx=18, pady=10)
+        ctk.CTkLabel(hdr, text=f"● {WAKTU_MULAI}", font=self.f_bold, text_color="#2563EB").pack(side="right", padx=18)
 
-        # Panel kontrol input folder, confidence slider, & checkbox simpan
-        panel = ctk.CTkFrame(self.root, fg_color="#FFFFFF", corner_radius=10, border_width=1, border_color="#E2E8F0")
-        panel.pack(fill="x", padx=20, pady=(14, 10))
+        panel = ctk.CTkFrame(self.root, **CARD)
+        panel.pack(fill="x", padx=18, pady=(10, 6))
+        r1 = ctk.CTkFrame(panel, fg_color="transparent")
+        r1.pack(fill="x", padx=12, pady=(8, 4))
+        ctk.CTkLabel(r1, text="Folder Dataset", width=100, anchor="w", font=self.f_bold).pack(side="left")
+        ctk.CTkEntry(r1, textvariable=self.folder_foto, height=32).pack(side="left", fill="x", expand=True, padx=(0, 8))
+        ctk.CTkButton(r1, text="Browse...", width=88, command=self.pilih_folder, font=self.f_bold, **BTN).pack(side="left")
 
-        baris_folder = ctk.CTkFrame(panel, fg_color="transparent")
-        baris_folder.pack(fill="x", padx=14, pady=(12, 8))
-        ctk.CTkLabel(baris_folder, text="Folder Dataset", width=110, anchor="w", font=self.font_bold).pack(side="left")
-        ctk.CTkEntry(baris_folder, textvariable=self.folder_foto, height=34, font=self.font_teks).pack(
-            side="left", fill="x", expand=True, padx=(0, 8)
-        )
-        ctk.CTkButton(
-            baris_folder,
-            text="Browse...",
-            width=95,
-            height=34,
-            fg_color="#E2E8F0",
-            hover_color="#CBD5E1",
-            text_color="#1E293B",
-            font=self.font_bold,
-            command=self.pilih_folder,
-        ).pack(side="left")
+        r2 = ctk.CTkFrame(panel, fg_color="transparent")
+        r2.pack(fill="x", padx=12, pady=(0, 8))
+        ctk.CTkLabel(r2, text="Confidence", width=100, anchor="w", font=self.f_bold).pack(side="left")
+        ctk.CTkSlider(r2, from_=0.10, to=0.90, number_of_steps=80, variable=self.conf_var, width=190,
+                      command=lambda v: self.lbl_conf.configure(text=f"{float(v):.2f}")).pack(side="left")
+        self.lbl_conf = ctk.CTkLabel(r2, text=f"{self.conf_var.get():.2f}", width=44, fg_color="#EFF6FF", text_color="#1D4ED8", corner_radius=6, font=self.f_bold)
+        self.lbl_conf.pack(side="left", padx=(8, 16))
+        ctk.CTkCheckBox(r2, text="Simpan foto hasil ke hasil_foto/yolo11n & hasil_foto/yolo11s", variable=self.simpan_gambar).pack(side="left")
 
-        baris_opsi = ctk.CTkFrame(panel, fg_color="transparent")
-        baris_opsi.pack(fill="x", padx=14, pady=(0, 12))
-        ctk.CTkLabel(baris_opsi, text="Confidence", width=110, anchor="w", font=self.font_bold).pack(side="left")
-        ctk.CTkSlider(
-            baris_opsi,
-            from_=0.10,
-            to=0.90,
-            number_of_steps=80,
-            variable=self.conf_var,
-            width=200,
-            command=lambda v: self.lbl_conf.configure(text=f"{float(v):.2f}"),
-        ).pack(side="left")
-        self.lbl_conf = ctk.CTkLabel(
-            baris_opsi,
-            text=f"{self.conf_var.get():.2f}",
-            width=48,
-            fg_color="#EFF6FF",
-            text_color="#1D4ED8",
-            corner_radius=6,
-            font=self.font_bold,
-        )
-        self.lbl_conf.pack(side="left", padx=(8, 18))
-        ctk.CTkCheckBox(
-            baris_opsi,
-            text="Simpan foto hasil ke hasil_foto/yolo11n & hasil_foto/yolo11s",
-            variable=self.simpan_gambar,
-            font=self.font_teks,
-        ).pack(side="left")
-
-        # Baris tombol aksi
+        # Baris Tombol Aksi
         baris_btn = ctk.CTkFrame(self.root, fg_color="transparent")
-        baris_btn.pack(fill="x", padx=20, pady=(0, 8))
-
-        self.btn_jalan = ctk.CTkButton(
-            baris_btn,
-            text="▶  Jalankan Perbandingan",
-            height=36,
-            fg_color="#0F172A",
-            hover_color="#334155",
-            font=self.font_bold,
-            command=self.mulai_thread,
-        )
+        baris_btn.pack(fill="x", padx=18, pady=(0, 6))
+        self.btn_jalan = ctk.CTkButton(baris_btn, text="▶ Jalankan Perbandingan", height=34, fg_color="#0F172A", hover_color="#334155", font=self.f_bold, command=self.mulai_thread)
         self.btn_jalan.pack(side="left", padx=(0, 8))
+        for teks, cmd in [
+            ("Export CSV", lambda: self.export_file(".csv", "CSV", FILE_CSV, self.simpan_csv)),
+            ("Export Excel", lambda: self.export_file(".xlsx", "Excel", FILE_EXCEL, self.simpan_excel)),
+            ("Lihat Gambar", lambda: self.buka_preview_gambar(None)),
+            ("Full YOLO11n", lambda: self.buka_galeri_model("yolo11n")),
+            ("Full YOLO11s", lambda: self.buka_galeri_model("yolo11s")),
+        ]:
+            ctk.CTkButton(baris_btn, text=teks, width=106, font=self.f_bold, command=cmd, **BTN).pack(side="left", padx=3)
 
-        gaya_sekunder = dict(
-            height=36,
-            fg_color="#FFFFFF",
-            hover_color="#F1F5F9",
-            text_color="#1E293B",
-            border_width=1,
-            border_color="#CBD5E1",
-            font=self.font_bold,
-        )
-        ctk.CTkButton(baris_btn, text="Export CSV", width=100, command=self.export_csv, **gaya_sekunder).pack(
-            side="left", padx=3
-        )
-        ctk.CTkButton(baris_btn, text="Export Excel", width=105, command=self.export_excel, **gaya_sekunder).pack(
-            side="left", padx=3
-        )
-        ctk.CTkButton(
-            baris_btn, text="Lihat Gambar", width=115, command=lambda: self.buka_preview_gambar(None), **gaya_sekunder
-        ).pack(side="left", padx=(10, 3))
-        ctk.CTkButton(
-            baris_btn,
-            text="Full YOLO11n",
-            width=115,
-            height=36,
-            fg_color="#ECFDF5",
-            hover_color="#D1FAE5",
-            text_color="#047857",
-            border_width=1,
-            border_color="#A7F3D0",
-            font=self.font_bold,
-            command=lambda: self.buka_galeri_model("yolo11n"),
-        ).pack(side="left", padx=3)
-        ctk.CTkButton(
-            baris_btn,
-            text="Full YOLO11s",
-            width=115,
-            height=36,
-            fg_color="#EFF6FF",
-            hover_color="#DBEAFE",
-            text_color="#1D4ED8",
-            border_width=1,
-            border_color="#BFDBFE",
-            font=self.font_bold,
-            command=lambda: self.buka_galeri_model("yolo11s"),
-        ).pack(side="left", padx=3)
-
-        # Status & progress bar
-        self.lbl_status = ctk.CTkLabel(self.root, text="Siap dijalankan.", anchor="w", text_color="#64748B", font=self.font_teks)
-        self.lbl_status.pack(fill="x", padx=22, pady=(2, 4))
-        self.progress = ctk.CTkProgressBar(self.root, height=8, corner_radius=4)
+        # Status, Progress Bar, & Kartu Ringkasan
+        self.lbl_status = ctk.CTkLabel(self.root, text="Siap dijalankan.", anchor="w", text_color="#64748B")
+        self.lbl_status.pack(fill="x", padx=20)
+        self.progress = ctk.CTkProgressBar(self.root, height=8)
         self.progress.set(0.0)
-        self.progress.pack(fill="x", padx=20, pady=(0, 10))
+        self.progress.pack(fill="x", padx=18, pady=(2, 8))
 
-        # Kartu ringkasan statistik untuk YOLO11n dan YOLO11s
         baris_stat = ctk.CTkFrame(self.root, fg_color="transparent")
-        baris_stat.pack(fill="x", padx=20, pady=(0, 10))
-        baris_stat.columnconfigure(0, weight=1)
-        baris_stat.columnconfigure(1, weight=1)
-
+        baris_stat.pack(fill="x", padx=18, pady=(0, 8))
+        baris_stat.columnconfigure((0, 1), weight=1)
         self.kartu_stat = {
-            "yolo11n": self.buat_kartu_stat(baris_stat, "YOLO11n  (Nano — Lebih Ringan & Cepat)", "#059669", 0),
-            "yolo11s": self.buat_kartu_stat(baris_stat, "YOLO11s  (Small — Lebih Akurat)", "#2563EB", 1),
+            "yolo11n": self.buat_kartu_stat(baris_stat, "YOLO11n (Nano — Lebih Ringan & Cepat)", "#059669", 0),
+            "yolo11s": self.buat_kartu_stat(baris_stat, "YOLO11s (Small — Lebih Akurat)", "#2563EB", 1),
         }
 
-        # Tabel hasil deteksi per foto (styling ringan agar menyatu dengan tema)
+        # Tabel Hasil Deteksi
         style = ttk.Style()
         style.theme_use("clam")
-        style.configure("Treeview", background="#FFFFFF", fieldbackground="#FFFFFF", foreground="#1E293B", rowheight=28, borderwidth=0, font=("Segoe UI", 10))
-        style.configure("Treeview.Heading", background="#F1F5F9", foreground="#334155", relief="flat", font=("Segoe UI", 10, "bold"), padding=(8, 8))
+        style.configure("Treeview", background="#FFFFFF", fieldbackground="#FFFFFF", foreground="#1E293B", rowheight=27, borderwidth=0, font=("Segoe UI", 10))
+        style.configure("Treeview.Heading", background="#F1F5F9", foreground="#334155", relief="flat", font=("Segoe UI", 10, "bold"))
         style.map("Treeview", background=[("selected", "#DBEAFE")], foreground=[("selected", "#1D4ED8")])
 
-        frame_tabel = ctk.CTkFrame(self.root, fg_color="#FFFFFF", corner_radius=10, border_width=1, border_color="#E2E8F0")
-        frame_tabel.pack(fill="both", expand=True, padx=20, pady=(0, 16))
-
-        kolom = ("file", "kategori", "model", "jumlah_bird", "avg_conf", "waktu_ms")
-        self.tree = ttk.Treeview(frame_tabel, columns=kolom, show="headings")
-        judul_kolom = {
-            "file": ("Nama File", 250, "w"),
-            "kategori": ("Kategori", 130, "center"),
-            "model": ("Model", 120, "center"),
-            "jumlah_bird": ("Jumlah Bird", 100, "center"),
-            "avg_conf": ("Rata-rata Confidence", 140, "center"),
-            "waktu_ms": ("Waktu (ms)", 100, "center"),
-        }
-        for key, (teks, lebar, rata) in judul_kolom.items():
+        frame_tbl = ctk.CTkFrame(self.root, **CARD)
+        frame_tbl.pack(fill="both", expand=True, padx=18, pady=(0, 14))
+        kolom = [("file", "Nama File", 250, "w"), ("kategori", "Kategori", 130, "center"), ("model", "Model", 110, "center"),
+                 ("jumlah_bird", "Jumlah Bird", 100, "center"), ("avg_conf", "Rata-rata Confidence", 140, "center"), ("waktu_ms", "Waktu (ms)", 100, "center")]
+        self.tree = ttk.Treeview(frame_tbl, columns=[k[0] for k in kolom], show="headings")
+        for key, teks, lebar, rata in kolom:
             self.tree.heading(key, text=teks)
             self.tree.column(key, width=lebar, anchor=rata)
-
-        scroll = ctk.CTkScrollbar(frame_tabel, orientation="vertical", command=self.tree.yview)
+        scroll = ctk.CTkScrollbar(frame_tbl, orientation="vertical", command=self.tree.yview)
         self.tree.configure(yscrollcommand=scroll.set)
         self.tree.pack(side="left", fill="both", expand=True, padx=(8, 0), pady=8)
         scroll.pack(side="right", fill="y", padx=6, pady=8)
         self.tree.bind("<Double-1>", self.buka_preview_gambar)
 
-    def buat_kartu_stat(self, parent, judul, warna_judul, kolom):
-        pad = (0, 6) if kolom == 0 else (6, 0)
-        card = ctk.CTkFrame(parent, fg_color="#FFFFFF", corner_radius=10, border_width=1, border_color="#E2E8F0")
-        card.grid(row=0, column=kolom, sticky="ew", padx=pad)
-
-        ctk.CTkLabel(card, text=judul, anchor="w", font=self.font_bold, text_color=warna_judul).pack(fill="x", padx=14, pady=(8, 0))
-        lbl_val = ctk.CTkLabel(card, text="—", anchor="w", font=self.font_judul, text_color="#0F172A")
-        lbl_val.pack(fill="x", padx=14)
-        lbl_sub = ctk.CTkLabel(card, text="Menunggu eksekusi...", anchor="w", font=self.font_teks, text_color="#64748B")
-        lbl_sub.pack(fill="x", padx=14, pady=(0, 8))
+    def buat_kartu_stat(self, parent, judul, warna, kolom):
+        card = ctk.CTkFrame(parent, **CARD)
+        card.grid(row=0, column=kolom, sticky="ew", padx=(0, 5) if kolom == 0 else (5, 0))
+        ctk.CTkLabel(card, text=judul, anchor="w", font=self.f_bold, text_color=warna).pack(fill="x", padx=12, pady=(6, 0))
+        lbl_val = ctk.CTkLabel(card, text="—", anchor="w", font=self.f_judul, text_color="#0F172A")
+        lbl_val.pack(fill="x", padx=12)
+        lbl_sub = ctk.CTkLabel(card, text="Menunggu eksekusi...", anchor="w", text_color="#64748B")
+        lbl_sub.pack(fill="x", padx=12, pady=(0, 6))
         return lbl_val, lbl_sub
 
     # 5. Kontrol Input & Thread Deteksi
@@ -284,134 +163,84 @@ class AplikasiDeteksiBurung:
             self.folder_foto.set(folder)
 
     def mulai_thread(self):
-        self.btn_jalan.configure(state="disabled", text="⏳  Memproses...")
+        self.btn_jalan.configure(state="disabled", text="⏳ Memproses...")
         self.progress.set(0.0)
         self.lbl_status.configure(text="Menyiapkan model YOLO11...")
         threading.Thread(target=self.jalankan_deteksi, daemon=True).start()
 
     def jalankan_deteksi(self):
-        folder = self.folder_foto.get()
-        conf = round(self.conf_var.get(), 2)
-        simpan = self.simpan_gambar.get()
-
+        folder, conf, simpan = self.folder_foto.get(), round(self.conf_var.get(), 2), self.simpan_gambar.get()
         if not os.path.isdir(folder):
             self.root.after(0, lambda: messagebox.showerror("Error", f"Folder '{folder}' tidak ditemukan."))
-            self.root.after(0, self.selesai_proses, "Folder tidak ditemukan.")
-            return
+            return self.root.after(0, self.selesai_proses, "Folder tidak ditemukan.")
 
-        ekstensi = (".jpg", ".jpeg", ".png", ".webp")
-        daftar_foto = sorted([f for f in os.listdir(folder) if f.lower().endswith(ekstensi)])
+        daftar_foto = sorted([f for f in os.listdir(folder) if f.lower().endswith((".jpg", ".jpeg", ".png", ".webp"))])
         if not daftar_foto:
             self.root.after(0, lambda: messagebox.showwarning("Kosong", "Tidak ada file gambar di folder tersebut."))
-            self.root.after(0, self.selesai_proses, "Folder kosong.")
-            return
+            return self.root.after(0, self.selesai_proses, "Folder kosong.")
 
-        self.data_hasil = []
-        self.ringkasan_model = []
-        self.root.after(0, self.bersihkan_tabel)
-
+        self.data_hasil, self.ringkasan_model = [], []
+        self.root.after(0, lambda: [self.tree.delete(i) for i in self.tree.get_children()])
         if simpan:
-            for dir_simpan in MAP_FOLDER_MODEL.values():
-                os.makedirs(dir_simpan, exist_ok=True)
+            for d in MAP_FOLDER_MODEL.values():
+                os.makedirs(d, exist_ok=True)
 
-        total_langkah = len(daftar_foto) * len(DAFTAR_MODEL)
-        langkah = 0
-        rekap_akhir = []
-
+        total_langkah, langkah, rekap_akhir = len(daftar_foto) * len(DAFTAR_MODEL), 0, []
         tulis_log(f"MULAI EKSEKUSI | NIM={NIM} | Folder={folder} | Foto={len(daftar_foto)} | Conf={conf}")
 
         try:
             for kode_model, file_weight, label_tampil in DAFTAR_MODEL:
                 self.root.after(0, lambda lt=label_tampil: self.lbl_status.configure(text=f"Memuat & menjalankan {lt}..."))
-                model = YOLO(file_weight)
-                dir_simpan = MAP_FOLDER_MODEL[kode_model]
-
-                total_bird = 0
-                total_ms = 0.0
+                model, dir_simpan = YOLO(file_weight), MAP_FOLDER_MODEL[kode_model]
+                total_bird, total_ms = 0, 0.0
 
                 for i, nama_file in enumerate(daftar_foto, start=1):
-                    self.root.after(
-                        0,
-                        lambda lt=label_tampil, idx=i, nf=nama_file: self.lbl_status.configure(
-                            text=f"{lt} ({idx}/{len(daftar_foto)}): {nf}"
-                        ),
-                    )
-                    path_foto = os.path.join(folder, nama_file)
-                    kat = kategori_foto(nama_file)
+                    self.root.after(0, lambda lt=label_tampil, idx=i, nf=nama_file: self.lbl_status.configure(text=f"{lt} ({idx}/{len(daftar_foto)}): {nf}"))
+                    path_foto, kat = os.path.join(folder, nama_file), kategori_foto(nama_file)
 
-                    # Inferensi model tanpa filter kelas agar semua objek terdeteksi pada gambar
                     t0 = time.perf_counter()
                     results = model.predict(source=path_foto, conf=conf, save=False, verbose=False)
                     waktu_ms = (time.perf_counter() - t0) * 1000
                     total_ms += waktu_ms
-
                     if simpan:
                         results[0].save(filename=os.path.join(dir_simpan, nama_file))
 
-                    # Hitung statistik khusus objek kelas 14 (bird)
+                    # Hitung statistik khusus kelas 14 (bird)
                     bird_confs = [float(b.conf[0]) for b in results[0].boxes if int(b.cls[0]) == 14]
                     jml_bird = len(bird_confs)
                     avg_conf = sum(bird_confs) / jml_bird if jml_bird > 0 else 0.0
                     total_bird += jml_bird
 
                     self.data_hasil.append({
-                        "Nama File": nama_file,
-                        "Kategori": kat,
-                        "Model": kode_model,
-                        "Jumlah Bird": jml_bird,
-                        "Rata-rata Confidence": round(avg_conf, 2) if jml_bird > 0 else 0.0,
+                        "Nama File": nama_file, "Kategori": kat, "Model": kode_model,
+                        "Jumlah Bird": jml_bird, "Rata-rata Confidence": round(avg_conf, 2) if jml_bird > 0 else 0.0,
                         "Waktu (ms)": round(waktu_ms, 1),
                     })
-
                     langkah += 1
-                    baris_ui = (
-                        nama_file,
-                        kat,
-                        kode_model,
-                        jml_bird,
-                        f"{avg_conf:.2f}" if jml_bird > 0 else "-",
-                        f"{waktu_ms:.1f}",
-                    )
-                    progres = langkah / total_langkah
-                    self.root.after(0, self.tambah_baris_dan_progres, baris_ui, progres)
-                    print(
-                        f"[{kode_model}] {i}/{len(daftar_foto)} {nama_file} ({kat}) -> "
-                        f"{jml_bird} bird (avg_conf: {avg_conf:.2f}), {waktu_ms:.1f}ms"
-                    )
+                    baris = (nama_file, kat, kode_model, jml_bird, f"{avg_conf:.2f}" if jml_bird > 0 else "-", f"{waktu_ms:.1f}")
+                    self.root.after(0, lambda b=baris, p=langkah / total_langkah: (self.tree.insert("", "end", values=b), self.progress.set(p)))
+                    print(f"[{kode_model}] {i}/{len(daftar_foto)} {nama_file} ({kat}) -> {jml_bird} bird (avg_conf: {avg_conf:.2f}), {waktu_ms:.1f}ms")
 
-                # Hitung & tampilkan ringkasan untuk model saat ini
-                rekap = hitung_rekap_kondisi(self.data_hasil, kode_model)
-                rata_ms = total_ms / len(daftar_foto)
+                rekap, rata_ms = hitung_rekap_kondisi(self.data_hasil, kode_model), total_ms / len(daftar_foto)
                 rekap_akhir.append((label_tampil, rekap, rata_ms))
-
                 self.ringkasan_model.append({
-                    "Model": kode_model,
-                    "Total Bird": total_bird,
+                    "Model": kode_model, "Total Bird": total_bird,
                     "Rata-rata Conf Keseluruhan": round(rekap["all"][0], 2),
                     "Rata-rata Conf Dalam Sangkar": round(rekap["dalam"][0], 2),
                     "Rata-rata Conf Luar Sangkar": round(rekap["luar"][0], 2),
                     "Rata-rata Waktu (ms/foto)": round(rata_ms, 1),
                 })
-
                 lbl_val, lbl_sub = self.kartu_stat[kode_model]
-                teks_val = f"{total_bird} bird  •  conf {rekap['all'][0]:.2f}"
-                teks_sub = f"Dalam: {rekap['dalam'][0]:.2f} | Luar: {rekap['luar'][0]:.2f} | {rata_ms:.1f} ms/foto"
-                self.root.after(0, lambda lv=lbl_val, ls=lbl_sub, tv=teks_val, ts=teks_sub: (
-                    lv.configure(text=tv),
-                    ls.configure(text=ts),
-                ))
-                tulis_log(
-                    f"SELESAI {kode_model} | Total bird: {total_bird} | "
-                    f"avg conf: {rekap['all'][0]:.2f} | {rata_ms:.1f} ms/foto"
-                )
-
+                tv = f"{total_bird} bird • conf {rekap['all'][0]:.2f}"
+                ts = f"Dalam: {rekap['dalam'][0]:.2f} | Luar: {rekap['luar'][0]:.2f} | {rata_ms:.1f} ms/foto"
+                self.root.after(0, lambda lv=lbl_val, ls=lbl_sub, a=tv, b=ts: (lv.configure(text=a), ls.configure(text=b)))
+                tulis_log(f"SELESAI {kode_model} | Total bird: {total_bird} | avg conf: {rekap['all'][0]:.2f} | {rata_ms:.1f} ms/foto")
         except Exception as e:
             tulis_log(f"ERROR EKSEKUSI: {e}")
             self.root.after(0, lambda err=e: messagebox.showerror("Error", f"Terjadi kesalahan saat deteksi:\n{err}"))
-            self.root.after(0, self.selesai_proses, f"Error: {e}")
-            return
+            return self.root.after(0, self.selesai_proses, f"Error: {e}")
 
-        # Cetak ringkasan akhir di terminal
+        # Cetak ringkasan akhir di terminal & auto-export CSV/Excel
         print("\n" + "=" * 68)
         print(f"RINGKASAN PERBANDINGAN YOLO11n vs YOLO11s (NIM: {NIM} | Conf >= {conf})")
         print("=" * 68)
@@ -423,23 +252,14 @@ class AplikasiDeteksiBurung:
             print(f"  - Rata-rata Waktu Proses           : {ms:.1f} ms/foto")
         print("=" * 68)
 
-        # Auto-export CSV & Excel
         self.simpan_csv(FILE_CSV)
         self.simpan_excel(FILE_EXCEL)
         print(f"Hasil tersimpan di {FOLDER_HASIL}/ (yolo11n & yolo11s), {FILE_CSV}, dan {FILE_EXCEL}\n")
         self.root.after(0, self.selesai_proses, f"Selesai! Tersimpan di '{FOLDER_HASIL}/', {FILE_CSV} & {FILE_EXCEL}")
 
-    def bersihkan_tabel(self):
-        for item in self.tree.get_children():
-            self.tree.delete(item)
-
-    def tambah_baris_dan_progres(self, baris_ui, progres):
-        self.tree.insert("", "end", values=baris_ui)
-        self.progress.set(progres)
-
     def selesai_proses(self, pesan):
         self.lbl_status.configure(text=pesan)
-        self.btn_jalan.configure(state="normal", text="▶  Jalankan Perbandingan")
+        self.btn_jalan.configure(state="normal", text="▶ Jalankan Perbandingan")
 
     # 6. Preview Gambar & Galeri Model
     def tampilkan_gambar(self, parent, judul, info_teks, path_gambar):
@@ -447,99 +267,65 @@ class AplikasiDeteksiBurung:
         win.title(judul)
         win.configure(fg_color="#FFFFFF")
         win.after(100, win.lift)
-
-        ctk.CTkLabel(win, text=info_teks, font=self.font_bold, text_color="#0F172A").pack(fill="x", padx=16, pady=(12, 8))
-
+        ctk.CTkLabel(win, text=info_teks, font=self.f_bold, text_color="#0F172A").pack(fill="x", padx=14, pady=(10, 6))
         img = Image.open(path_gambar)
         img.thumbnail((900, 620), Image.Resampling.LANCZOS)
         foto_ctk = ctk.CTkImage(light_image=img, dark_image=img, size=img.size)
-
-        lbl_img = ctk.CTkLabel(win, text="", image=foto_ctk)
-        lbl_img.image = foto_ctk
-        lbl_img.pack(padx=16, pady=(0, 16))
+        lbl = ctk.CTkLabel(win, text="", image=foto_ctk)
+        lbl.image = foto_ctk
+        lbl.pack(padx=14, pady=(0, 14))
 
     def buka_preview_gambar(self, event=None):
-        selected = self.tree.selection()
-        if not selected:
-            messagebox.showinfo("Pilih Foto", "Pilih salah satu baris di tabel terlebih dahulu.")
-            return
-
-        nama_file, kat, model_name, jml_bird, avg_conf, waktu_ms = self.tree.item(selected[0], "values")
-        path_gambar = os.path.join(MAP_FOLDER_MODEL.get(model_name, ""), nama_file)
-
-        if not os.path.exists(path_gambar):
-            messagebox.showwarning("Tidak Ditemukan", f"File hasil tidak ditemukan:\n{path_gambar}")
-            return
-
-        info = f"{nama_file} ({kat})  •  {model_name}  •  {jml_bird} bird  •  Conf: {avg_conf}  •  {waktu_ms} ms"
-        self.tampilkan_gambar(self.root, f"Preview — {nama_file} [{model_name}]", info, path_gambar)
+        sel = self.tree.selection()
+        if not sel:
+            return messagebox.showinfo("Pilih Foto", "Pilih salah satu baris di tabel terlebih dahulu.")
+        nama_file, kat, model_name, jml_bird, avg_conf, waktu_ms = self.tree.item(sel[0], "values")
+        path = os.path.join(MAP_FOLDER_MODEL.get(model_name, ""), nama_file)
+        if not os.path.exists(path):
+            return messagebox.showwarning("Tidak Ditemukan", f"File hasil tidak ditemukan:\n{path}")
+        info = f"{nama_file} ({kat}) • {model_name} • {jml_bird} bird • Conf: {avg_conf} • {waktu_ms} ms"
+        self.tampilkan_gambar(self.root, f"Preview — {nama_file} [{model_name}]", info, path)
 
     def buka_galeri_model(self, model_name):
         folder_pred = MAP_FOLDER_MODEL.get(model_name, "")
         if not os.path.isdir(folder_pred):
-            messagebox.showwarning("Folder Belum Ada", f"Folder '{folder_pred}' belum tersedia.")
-            return
-
-        ekstensi = (".jpg", ".jpeg", ".png", ".webp")
-        daftar_file = sorted([f for f in os.listdir(folder_pred) if f.lower().endswith(ekstensi)])
-        if not daftar_file:
-            messagebox.showinfo("Kosong", f"Tidak ada gambar di folder {folder_pred}.")
-            return
+            return messagebox.showwarning("Folder Belum Ada", f"Folder '{folder_pred}' belum tersedia.")
+        daftar = sorted([f for f in os.listdir(folder_pred) if f.lower().endswith((".jpg", ".jpeg", ".png", ".webp"))])
+        if not daftar:
+            return messagebox.showinfo("Kosong", f"Tidak ada gambar di folder {folder_pred}.")
 
         info_map = {(r["Nama File"], r["Model"]): r for r in self.data_hasil}
-
         win = ctk.CTkToplevel(self.root)
-        win.title(f"Galeri — {model_name} ({len(daftar_file)} foto)")
-        win.geometry("1060x700")
+        win.title(f"Galeri — {model_name} ({len(daftar)} foto)")
+        win.geometry("1040x680")
         win.configure(fg_color="#F4F6F9")
         win.after(100, win.lift)
+        ctk.CTkLabel(win, text=f"Galeri {model_name} ({len(daftar)} foto) — Klik foto untuk zoom", font=self.f_bold).pack(pady=8)
 
-        ctk.CTkLabel(
-            win,
-            text=f"Galeri {model_name} ({len(daftar_file)} foto)  —  Klik foto untuk memperbesar",
-            font=self.font_bold,
-            text_color="#0F172A",
-        ).pack(pady=10)
-
-        grid_frame = ctk.CTkScrollableFrame(win, fg_color="transparent")
-        grid_frame.pack(fill="both", expand=True, padx=14, pady=(0, 14))
-        for c in range(4):
-            grid_frame.columnconfigure(c, weight=1)
-
+        grid = ctk.CTkScrollableFrame(win, fg_color="transparent")
+        grid.pack(fill="both", expand=True, padx=12, pady=(0, 12))
+        grid.columnconfigure((0, 1, 2, 3), weight=1)
         win.thumbs = []
-        for idx, nama_file in enumerate(daftar_file):
-            path_img = os.path.join(folder_pred, nama_file)
-            r, c = divmod(idx, 4)
-
-            card = ctk.CTkFrame(grid_frame, fg_color="#FFFFFF", corner_radius=10, border_width=1, border_color="#E2E8F0")
-            card.grid(row=r, column=c, padx=6, pady=6, sticky="n")
-
-            img = Image.open(path_img)
+        for idx, nf in enumerate(daftar):
+            p, (r, c) = os.path.join(folder_pred, nf), divmod(idx, 4)
+            card = ctk.CTkFrame(grid, **CARD)
+            card.grid(row=r, column=c, padx=5, pady=5, sticky="n")
+            img = Image.open(p)
             img.thumbnail((220, 170), Image.Resampling.LANCZOS)
-            thumb_ctk = ctk.CTkImage(light_image=img, dark_image=img, size=img.size)
-            win.thumbs.append(thumb_ctk)
+            thumb = ctk.CTkImage(light_image=img, dark_image=img, size=img.size)
+            win.thumbs.append(thumb)
 
-            lbl_img = ctk.CTkLabel(card, text="", image=thumb_ctk)
-            lbl_img.pack(padx=8, pady=(8, 4))
-
-            row_data = info_map.get((nama_file, model_name))
-            sub = f"{row_data['Jumlah Bird']} bird • conf {row_data['Rata-rata Confidence']}" if row_data else "Klik untuk zoom"
-            lbl_nama = ctk.CTkLabel(card, text=nama_file, font=self.font_bold, text_color="#0F172A", wraplength=210)
-            lbl_nama.pack(padx=8)
-            lbl_sub = ctk.CTkLabel(card, text=sub, font=self.font_teks, text_color="#64748B")
-            lbl_sub.pack(padx=8, pady=(0, 8))
-
-            info_zoom = f"{nama_file}  •  {model_name}"
-            if row_data:
-                info_zoom += f"  •  {row_data['Jumlah Bird']} bird  •  Conf: {row_data['Rata-rata Confidence']}  •  {row_data['Waktu (ms)']} ms"
-
-            for w in (card, lbl_img, lbl_nama, lbl_sub):
-                w.bind(
-                    "<Button-1>",
-                    lambda e, p=path_img, nf=nama_file, iz=info_zoom: self.tampilkan_gambar(
-                        win, f"Zoom — {nf} [{model_name}]", iz, p
-                    ),
-                )
+            rd = info_map.get((nf, model_name))
+            sub = f"{rd['Jumlah Bird']} bird • conf {rd['Rata-rata Confidence']}" if rd else "Klik untuk zoom"
+            iz = f"{nf} • {model_name}" + (f" • {rd['Jumlah Bird']} bird • Conf: {rd['Rata-rata Confidence']} • {rd['Waktu (ms)']} ms" if rd else "")
+            for w in (
+                ctk.CTkLabel(card, text="", image=thumb),
+                ctk.CTkLabel(card, text=nf, font=self.f_bold, wraplength=210),
+                ctk.CTkLabel(card, text=sub, text_color="#64748B"),
+            ):
+                w.pack(padx=6, pady=2)
+                w.bind("<Button-1>", lambda e, path=p, fn=nf, t=iz: self.tampilkan_gambar(win, f"Zoom — {fn} [{model_name}]", t, path))
+            card.bind("<Button-1>", lambda e, path=p, fn=nf, t=iz: self.tampilkan_gambar(win, f"Zoom — {fn} [{model_name}]", t, path))
 
     # 7. Export CSV & Excel
     def simpan_csv(self, path_csv):
@@ -552,23 +338,13 @@ class AplikasiDeteksiBurung:
             pd.DataFrame(self.ringkasan_model).to_excel(writer, sheet_name="Ringkasan Model", index=False)
         tulis_log(f"EXPORT EXCEL | Tersimpan: {path_excel}")
 
-    def export_csv(self):
+    def export_file(self, ext, label, default_file, simpan_fn):
         if not self.data_hasil:
-            messagebox.showinfo("Info", "Belum ada hasil deteksi.")
-            return
-        path = filedialog.asksaveasfilename(defaultextension=".csv", filetypes=[("CSV file", "*.csv")], initialfile=FILE_CSV)
+            return messagebox.showinfo("Info", "Belum ada hasil deteksi.")
+        path = filedialog.asksaveasfilename(defaultextension=ext, filetypes=[(f"{label} file", f"*{ext}")], initialfile=default_file)
         if path:
-            self.simpan_csv(path)
-            messagebox.showinfo("Berhasil", f"CSV berhasil disimpan ke:\n{path}")
-
-    def export_excel(self):
-        if not self.data_hasil:
-            messagebox.showinfo("Info", "Belum ada hasil deteksi.")
-            return
-        path = filedialog.asksaveasfilename(defaultextension=".xlsx", filetypes=[("Excel file", "*.xlsx")], initialfile=FILE_EXCEL)
-        if path:
-            self.simpan_excel(path)
-            messagebox.showinfo("Berhasil", f"Excel berhasil disimpan ke:\n{path}")
+            simpan_fn(path)
+            messagebox.showinfo("Berhasil", f"{label} berhasil disimpan ke:\n{path}")
 
 
 # 8. Entry Point Program
@@ -576,5 +352,5 @@ if __name__ == "__main__":
     ctk.set_appearance_mode("light")
     ctk.set_default_color_theme("blue")
     root = ctk.CTk()
-    app = AplikasiDeteksiBurung(root)
+    AplikasiDeteksiBurung(root)
     root.mainloop()
