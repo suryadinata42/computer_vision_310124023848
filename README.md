@@ -71,7 +71,7 @@ pip install ultralytics customtkinter pillow pandas openpyxl
 
 ---
 
-## Panduan Menjalankan Aplikasi / Kode
+## Panduan Menjalankan Kode
 
 ### 1. Jalankan Program
 Pastikan virtual environment (`.venv`) sudah aktif, lalu jalankan perintah:
